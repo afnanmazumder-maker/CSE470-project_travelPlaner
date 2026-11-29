@@ -125,3 +125,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/timeline', [\App\Http\Controllers\Api\TimelineController::class, 'index']);
     Route::get('/budgets/{budget}/timeline', [\App\Http\Controllers\Api\TimelineController::class, 'budget']);
 });
+
+// R10: stay price breakdown, shortlist, side-by-side comparison and booking with policy deadlines.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/stays/{accommodation}/quote', [\App\Http\Controllers\Api\StayComparisonController::class, 'quote']);
+    Route::post('/stays/{accommodation}/book', [\App\Http\Controllers\Api\StayComparisonController::class, 'book']);
+    Route::get('/stay-compare', [\App\Http\Controllers\Api\StayComparisonController::class, 'compare']);
+    Route::get('/stay-shortlist', [\App\Http\Controllers\Api\StayShortlistController::class, 'index']);
+    Route::post('/stay-shortlist', [\App\Http\Controllers\Api\StayShortlistController::class, 'store']);
+    Route::put('/stay-shortlist/{stayShortlistItem}', [\App\Http\Controllers\Api\StayShortlistController::class, 'update']);
+    Route::delete('/stay-shortlist/{stayShortlistItem}', [\App\Http\Controllers\Api\StayShortlistController::class, 'destroy']);
+});
