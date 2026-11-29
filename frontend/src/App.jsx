@@ -14,12 +14,15 @@ import JoinTrip from './pages/JoinTrip'
 import Landing from './pages/Landing'
 import LanguageHelper from './pages/LanguageHelper'
 import Login from './pages/Login'
+import NotificationSettings from './pages/NotificationSettings'
+import Notifications from './pages/Notifications'
 import Onboarding from './pages/Onboarding'
 import Preferences from './pages/Preferences'
 import Recommendations from './pages/Recommendations'
 import Register from './pages/Register'
 import SpendTracker from './pages/SpendTracker'
 import StaySearch from './pages/StaySearch'
+import Timeline from './pages/Timeline'
 import VarianceReport from './pages/VarianceReport'
 import VisaAdmin from './pages/VisaAdmin'
 import VisaChecker from './pages/VisaChecker'
@@ -146,6 +149,30 @@ export default function App() {
           element={
             <ProtectedRoute>
               <VisaAdmin />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <Notifications />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/notifications/settings"
+          element={
+            <ProtectedRoute>
+              <NotificationSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/timeline"
+          element={
+            <ProtectedRoute>
+              <Timeline />
             </ProtectedRoute>
           }
         />

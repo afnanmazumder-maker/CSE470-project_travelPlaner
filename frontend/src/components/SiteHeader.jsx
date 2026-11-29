@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
+import NotificationBell from './NotificationBell'
 import { TravelNavLink } from './TravelTabs'
 
 const linkClass = ({ isActive }) =>
@@ -25,6 +26,7 @@ export default function SiteHeader() {
               <NavLink to="/budgets" className={linkClass}>Budgets</NavLink>
               <NavLink to="/trips" className={linkClass}>Group trips</NavLink>
               <TravelNavLink className={linkClass} />
+              <NotificationBell className={linkClass} />
               <span className="px-2 text-gray-500">{user.name}</span>
               <button className="rounded border px-3 py-1" onClick={logout}>Log out</button>
             </>
