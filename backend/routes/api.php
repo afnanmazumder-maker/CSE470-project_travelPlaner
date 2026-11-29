@@ -111,3 +111,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('visa-requirements', \App\Http\Controllers\Api\VisaAdminController::class)->except('show');
     });
 });
+
+// R18: notifications inbox, reminder settings, on-demand reminder scan and the trip timeline.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [\App\Http\Controllers\Api\NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [\App\Http\Controllers\Api\NotificationController::class, 'markAllRead']);
+    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\Api\NotificationController::class, 'markRead']);
+    Route::delete('/notifications/{notification}', [\App\Http\Controllers\Api\NotificationController::class, 'destroy']);
+    Route::get('/notification-settings', [\App\Http\Controllers\Api\NotificationController::class, 'settings']);
+    Route::put('/notification-settings', [\App\Http\Controllers\Api\NotificationController::class, 'updateSettings']);
+    Route::post('/reminders/run', [\App\Http\Controllers\Api\NotificationController::class, 'runReminders']);
+    Route::get('/timeline', [\App\Http\Controllers\Api\TimelineController::class, 'index']);
+    Route::get('/budgets/{budget}/timeline', [\App\Http\Controllers\Api\TimelineController::class, 'budget']);
+});
