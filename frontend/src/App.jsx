@@ -22,6 +22,7 @@ import Recommendations from './pages/Recommendations'
 import Register from './pages/Register'
 import SpendTracker from './pages/SpendTracker'
 import StaySearch from './pages/StaySearch'
+import StayShortlist from './pages/StayShortlist'
 import Timeline from './pages/Timeline'
 import VarianceReport from './pages/VarianceReport'
 import VisaAdmin from './pages/VisaAdmin'
@@ -173,6 +174,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Timeline />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/stays/shortlist"
+          element={
+            <ProtectedRoute>
+              <StayShortlist />
             </ProtectedRoute>
           }
         />

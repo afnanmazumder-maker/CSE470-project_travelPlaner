@@ -25,7 +25,8 @@ export default function TravelTabs() {
   return (
     <nav className="mb-6 flex flex-wrap gap-1 border-b text-sm">
       <NavLink to="/flights" className={tabClass}>Flights</NavLink>
-      <NavLink to="/stays" className={tabClass}>Stays</NavLink>
+      <NavLink to="/stays" end className={tabClass}>Stays</NavLink>
+      <NavLink to="/stays/shortlist" className={tabClass}>Shortlist &amp; compare</NavLink>
       <NavLink to="/bookings" className={tabClass}>My bookings</NavLink>
       {user?.role === 'admin' && <NavLink to="/admin/flights" className={tabClass}>Flight data</NavLink>}
     </nav>

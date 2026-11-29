@@ -112,6 +112,23 @@ export default function StaySearch() {
     setBounds({ north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() })
   }
 
+  // R10: keep this stay on the shortlist to compare and book later (2 guests; change it there).
+  async function shortlist(stay) {
+    setError('')
+    try {
+      await api.post('/stay-shortlist', {
+        accommodation_id: stay.id,
+        budget_id: tripId === '' ? null : Number(tripId),
+        check_in: form.check_in,
+        check_out: form.check_out,
+        guests: 2,
+      })
+      setNotice(`Added ${stay.name} to your shortlist.`)
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
   async function saveBooking(stay) {
     setError('')
     try {
@@ -243,6 +260,7 @@ export default function StaySearch() {
                     <p className="font-bold">{money(stay.price_per_night)} <span className="text-xs font-normal text-gray-500">/ night</span></p>
                     {stay.total_price && <p className="text-xs text-gray-500">{money(stay.total_price)} for {stay.nights} nights</p>}
                   </div>
+                  <button className="rounded border px-3 py-1.5 text-sm" onClick={() => shortlist(stay)}>☆ Shortlist</button>
                   <button className="rounded border px-3 py-1.5 text-sm" onClick={() => saveBooking(stay)}>Save booking</button>
                 </div>
               </li>
