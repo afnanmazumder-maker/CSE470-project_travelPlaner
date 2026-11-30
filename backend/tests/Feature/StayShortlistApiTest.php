@@ -53,7 +53,7 @@ class StayShortlistApiTest extends TestCase
             ->assertJsonPath('can_edit', true)
             ->assertJsonPath('dates_passed', false)
             ->assertJsonPath('quote.nights', 3)
-            ->assertJsonPath('quote.total', 495.0);
+            ->assertJsonPath('quote.total', 495);
 
         $this->getJson('/api/stay-shortlist')->assertOk()->assertJsonCount(1)->assertJsonPath('0.user.name', 'Ramisa');
     }
@@ -91,7 +91,7 @@ class StayShortlistApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('quote.nights', 1)
             ->assertJsonPath('quote.rooms', 2)
-            ->assertJsonPath('quote.total', 330.0)
+            ->assertJsonPath('quote.total', 330)
             ->assertJsonPath('note', 'Near the station');
     }
 

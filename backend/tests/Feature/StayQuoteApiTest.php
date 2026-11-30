@@ -48,8 +48,8 @@ class StayQuoteApiTest extends TestCase
             ->assertJsonPath('nights', 3)
             ->assertJsonPath('rooms', 2)
             ->assertJsonPath('rooms_needed', 2)
-            ->assertJsonPath('room_cost', 600.0)
-            ->assertJsonPath('cleaning_fee', 70.0)
+            ->assertJsonPath('room_cost', 600)
+            ->assertJsonPath('cleaning_fee', 70)
             ->assertJsonPath('taxes', 53.6)
             ->assertJsonPath('total', 723.6)
             ->assertJsonPath('average_per_night', 241.2)
@@ -69,7 +69,7 @@ class StayQuoteApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('rooms', 2)
             ->assertJsonPath('rooms_needed', 1)
-            ->assertJsonPath('room_cost', 600.0);
+            ->assertJsonPath('room_cost', 600);
     }
 
     public function test_non_refundable_stays_are_paid_within_a_day(): void
@@ -111,8 +111,8 @@ class StayQuoteApiTest extends TestCase
         $this->getJson("/api/stays/{$stay->id}/quote?check_in=2026-12-10&check_out=2026-12-12&guests=3")
             ->assertOk()
             ->assertJsonPath('rooms', 3)
-            ->assertJsonPath('room_cost', 228.0)
-            ->assertJsonPath('tax_percent', 7.0)
+            ->assertJsonPath('room_cost', 228)
+            ->assertJsonPath('tax_percent', 7)
             ->assertJsonPath('check_in_at', '2026-12-10T15:00')
             ->assertJsonPath('policy.max_guests_per_room', 1);
     }
@@ -139,8 +139,8 @@ class StayQuoteApiTest extends TestCase
         ]))
             ->assertOk()
             ->assertJsonPath('stays.0.id', $a->id)
-            ->assertJsonPath('stays.1.quote.total', 264.0)
-            ->assertJsonPath('stays.2.distance_km', 0.0)
+            ->assertJsonPath('stays.1.quote.total', 264)
+            ->assertJsonPath('stays.2.distance_km', 0)
             ->assertJsonPath('highlights.cheapest', $b->id)
             ->assertJsonPath('highlights.best_rated', $c->id)
             ->assertJsonPath('highlights.closest', $c->id)

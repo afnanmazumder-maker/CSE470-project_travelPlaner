@@ -61,7 +61,7 @@ class TravelAgentApiTest extends TestCase
         $id = $this->postJson('/api/agent/stays', $this->listing())
             ->assertCreated()
             ->assertJsonPath('agent_id', $agent->id)
-            ->assertJsonPath('rating', 0.0)
+            ->assertJsonPath('rating', 0)
             ->assertJsonPath('policy.total_rooms', 6)
             ->assertJsonPath('policy.free_cancellation_days', 3)
             ->assertJsonPath('upcoming_bookings', 0)
@@ -73,7 +73,7 @@ class TravelAgentApiTest extends TestCase
 
         $this->getJson("/api/stays/{$id}/quote?check_in=2026-12-10&check_out=2026-12-12&guests=2")
             ->assertOk()
-            ->assertJsonPath('total', 264.0)
+            ->assertJsonPath('total', 264)
             ->assertJsonPath('rooms_left', 6)
             ->assertJsonPath('check_in_at', '2026-12-10T15:00');
     }
@@ -117,7 +117,7 @@ class TravelAgentApiTest extends TestCase
             ->assertJsonValidationErrors('total_rooms');
         $this->putJson("/api/agent/stays/{$id}", $this->listing(['total_rooms' => 4, 'price_per_night' => 140]))
             ->assertOk()
-            ->assertJsonPath('price_per_night', 140.0);
+            ->assertJsonPath('price_per_night', 140);
         $this->deleteJson("/api/agent/stays/{$id}")->assertUnprocessable()->assertJsonValidationErrors('listing');
 
         $this->getJson('/api/agent/bookings')

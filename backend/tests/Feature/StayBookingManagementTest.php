@@ -66,15 +66,15 @@ class StayBookingManagementTest extends TestCase
         $this->getJson("/api/stay-bookings/{$booking}/cancellation")
             ->assertOk()
             ->assertJsonPath('rule', 'free')
-            ->assertJsonPath('fee', 0.0)
+            ->assertJsonPath('fee', 0)
             ->assertJsonPath('deadline', '2026-12-08T14:00')
             ->assertJsonPath('can_change_dates', true);
 
         $this->postJson("/api/stay-bookings/{$booking}/cancel")
             ->assertOk()
             ->assertJsonPath('booking.status', 'cancelled')
-            ->assertJsonPath('charged', 0.0)
-            ->assertJsonPath('refund', 660.0);
+            ->assertJsonPath('charged', 0)
+            ->assertJsonPath('refund', 660);
 
         $this->assertNotNull(StayBookingDetail::where('booking_id', $booking)->value('cancelled_at'));
         $this->getJson($this->quoteUrl('2026-12-10', '2026-12-12'))->assertJsonPath('rooms_left', 2);
@@ -89,10 +89,10 @@ class StayBookingManagementTest extends TestCase
         $this->getJson("/api/stay-bookings/{$booking}/cancellation")
             ->assertOk()
             ->assertJsonPath('rule', 'first_night')
-            ->assertJsonPath('fee', 165.0)
+            ->assertJsonPath('fee', 165)
             ->assertJsonPath('can_change_dates', false);
 
-        $this->postJson("/api/stay-bookings/{$booking}/cancel")->assertOk()->assertJsonPath('charged', 165.0)->assertJsonPath('refund', 330.0);
+        $this->postJson("/api/stay-bookings/{$booking}/cancel")->assertOk()->assertJsonPath('charged', 165)->assertJsonPath('refund', 330);
         $this->assertStringContainsString('fee $165.00', Booking::find($booking)->notes);
     }
 
@@ -104,8 +104,8 @@ class StayBookingManagementTest extends TestCase
         $this->getJson("/api/stay-bookings/{$booking}/cancellation")
             ->assertOk()
             ->assertJsonPath('rule', 'non_refundable')
-            ->assertJsonPath('fee', 330.0)
-            ->assertJsonPath('refund', 0.0);
+            ->assertJsonPath('fee', 330)
+            ->assertJsonPath('refund', 0);
     }
 
     public function test_a_stay_that_has_started_cannot_be_cancelled(): void
@@ -123,10 +123,10 @@ class StayBookingManagementTest extends TestCase
 
         $this->putJson("/api/stay-bookings/{$booking}/dates", ['check_in' => '2026-12-11', 'check_out' => '2026-12-14', 'guests' => 2, 'rooms' => 2])
             ->assertOk()
-            ->assertJsonPath('quote.total', 990.0)
+            ->assertJsonPath('quote.total', 990)
             ->assertJsonPath('booking.start_at', '2026-12-11T14:00')
             ->assertJsonPath('booking.cancellation_deadline', '2026-12-09T14:00')
-            ->assertJsonPath('booking.price', 990.0);
+            ->assertJsonPath('booking.price', 990);
 
         $detail = StayBookingDetail::where('booking_id', $booking)->sole();
         $this->assertSame('2026-12-14', $detail->check_out->format('Y-m-d'));
