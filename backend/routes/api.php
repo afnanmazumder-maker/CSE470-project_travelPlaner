@@ -126,7 +126,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/budgets/{budget}/timeline', [\App\Http\Controllers\Api\TimelineController::class, 'budget']);
 });
 
-// R10: stay price breakdown, shortlist, side-by-side comparison and booking with policy deadlines.
+// R10: stay price breakdown, shortlist, side-by-side comparison, booking with policy deadlines and room
+// availability, and cancelling or changing booked stays.
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stays/{accommodation}/quote', [\App\Http\Controllers\Api\StayComparisonController::class, 'quote']);
     Route::post('/stays/{accommodation}/book', [\App\Http\Controllers\Api\StayComparisonController::class, 'book']);
@@ -135,4 +136,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/stay-shortlist', [\App\Http\Controllers\Api\StayShortlistController::class, 'store']);
     Route::put('/stay-shortlist/{stayShortlistItem}', [\App\Http\Controllers\Api\StayShortlistController::class, 'update']);
     Route::delete('/stay-shortlist/{stayShortlistItem}', [\App\Http\Controllers\Api\StayShortlistController::class, 'destroy']);
+    Route::get('/stay-bookings', [\App\Http\Controllers\Api\StayBookingController::class, 'index']);
+    Route::get('/stay-bookings/{booking}/cancellation', [\App\Http\Controllers\Api\StayBookingController::class, 'cancellation']);
+    Route::post('/stay-bookings/{booking}/cancel', [\App\Http\Controllers\Api\StayBookingController::class, 'cancel']);
+    Route::put('/stay-bookings/{booking}/dates', [\App\Http\Controllers\Api\StayBookingController::class, 'changeDates']);
+
+    // R10 Travel Agent: become an agent, then manage your own stay listings and see their bookings.
+    Route::get('/agent/profile', [\App\Http\Controllers\Api\AgentController::class, 'profile']);
+    Route::post('/agent/profile', [\App\Http\Controllers\Api\AgentController::class, 'becomeAgent']);
+    Route::middleware(\App\Http\Middleware\EnsureUserIsTravelAgent::class)->prefix('agent')->group(function () {
+        Route::get('/stays', [\App\Http\Controllers\Api\AgentController::class, 'stays']);
+        Route::post('/stays', [\App\Http\Controllers\Api\AgentController::class, 'store']);
+        Route::put('/stays/{accommodation}', [\App\Http\Controllers\Api\AgentController::class, 'update']);
+        Route::delete('/stays/{accommodation}', [\App\Http\Controllers\Api\AgentController::class, 'destroy']);
+        Route::get('/bookings', [\App\Http\Controllers\Api\AgentController::class, 'bookings']);
+    });
 });

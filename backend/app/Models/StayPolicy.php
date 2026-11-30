@@ -6,18 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * R10: booking rules of one stay (capacity, fees, taxes, check-in times, cancellation, payment).
+ * R10: booking rules of one stay (rooms to sell, capacity, fees, taxes, check-in times, cancellation, payment).
  */
 class StayPolicy extends Model
 {
     protected $fillable = [
-        'accommodation_id', 'max_guests_per_room', 'free_cancellation_days', 'tax_percent', 'cleaning_fee',
+        'accommodation_id', 'total_rooms', 'max_guests_per_room', 'free_cancellation_days', 'tax_percent', 'cleaning_fee',
         'check_in_time', 'check_out_time', 'pay_at_property',
     ];
 
     protected function casts(): array
     {
         return [
+            'total_rooms' => 'integer',
             'max_guests_per_room' => 'integer',
             'free_cancellation_days' => 'integer',
             'tax_percent' => 'float',
@@ -64,6 +65,7 @@ class StayPolicy extends Model
     public function summary(): array
     {
         return [
+            'total_rooms' => $this->total_rooms,
             'max_guests_per_room' => $this->max_guests_per_room,
             'free_cancellation_days' => $this->free_cancellation_days,
             'refundable' => $this->isRefundable(),

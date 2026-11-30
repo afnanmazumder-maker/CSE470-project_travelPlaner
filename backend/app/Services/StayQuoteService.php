@@ -10,14 +10,20 @@ use Illuminate\Support\Collection;
 
 /**
  * R10: prices a stay for given dates, guests and rooms (nights, rooms needed, cleaning fee,
- * taxes, total), works out its free-cancellation deadline and payment date, and compares stays.
+ * taxes, total), checks rooms left, works out its free-cancellation deadline and payment date,
+ * and compares stays.
  */
 class StayQuoteService
 {
+    public function __construct(private StayAvailabilityService $availability) {}
+
     /**
+     * Price, deadlines and rooms left. $exceptBookingId leaves that booking's own rooms out
+     * of the count, for changing its dates.
+     *
      * @return array<string, mixed>
      */
-    public function quote(Accommodation $stay, string $checkIn, string $checkOut, int $guests, int $rooms = 1, ?CarbonInterface $now = null): array
+    public function quote(Accommodation $stay, string $checkIn, string $checkOut, int $guests, int $rooms = 1, ?CarbonInterface $now = null, ?int $exceptBookingId = null): array
     {
         $now = Carbon::instance($now ?? now());
         $policy = StayPolicy::forStay($stay);
@@ -35,6 +41,7 @@ class StayQuoteService
         $total = round($roomCost + $cleaning + $taxes, 2);
 
         [$cancellation, $deadline] = $this->cancellation($policy, $checkInAt, $now);
+        $roomsLeft = max(0, $policy->total_rooms - $this->availability->roomsBooked($stay, $checkIn, $checkOut, $exceptBookingId));
 
         return [
             'accommodation_id' => $stay->id,
@@ -44,6 +51,9 @@ class StayQuoteService
             'guests' => $guests,
             'rooms' => $rooms,
             'rooms_needed' => $roomsNeeded,
+            'total_rooms' => $policy->total_rooms,
+            'rooms_left' => $roomsLeft,
+            'available' => $roomsLeft >= $rooms,
             'price_per_night' => $stay->price_per_night,
             'room_cost' => $roomCost,
             'cleaning_fee' => $cleaning,

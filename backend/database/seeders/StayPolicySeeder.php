@@ -27,6 +27,7 @@ class StayPolicySeeder extends Seeder
             }
 
             $policy['tax_percent'] = max(0, $policy['tax_percent'] + mt_rand(-2, 2));
+            $policy['total_rooms'] = max(2, (int) round($policy['total_rooms'] * mt_rand(70, 130) / 100));
 
             if ($stay->property_type === 'apartment') {
                 $policy['cleaning_fee'] = 5 * mt_rand(5, 9);
