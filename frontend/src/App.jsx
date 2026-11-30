@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import AgentListings from './pages/AgentListings'
 import Bookings from './pages/Bookings'
 import BudgetDashboard from './pages/BudgetDashboard'
 import Budgets from './pages/Budgets'
@@ -182,6 +183,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <StayShortlist />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/agent/listings"
+          element={
+            <ProtectedRoute>
+              <AgentListings />
             </ProtectedRoute>
           }
         />

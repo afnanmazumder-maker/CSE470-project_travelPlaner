@@ -25,6 +25,13 @@ function Breakdown({ quote }) {
       <dd className="text-right">{money(quote.taxes)}</dd>
       <dt className="font-semibold">Total</dt>
       <dd className="text-right font-semibold">{money(quote.total)}</dd>
+      <dt className={`col-span-2 text-xs ${quote.available ? 'text-gray-500' : 'font-semibold text-red-700'}`}>
+        {quote.rooms_left === 0
+          ? 'Fully booked for these dates'
+          : quote.available
+            ? `${quote.rooms_left} of ${quote.total_rooms} rooms left`
+            : `Only ${quote.rooms_left} rooms left; you need ${quote.rooms}`}
+      </dt>
     </dl>
   )
 }
@@ -89,6 +96,79 @@ function BookForm({ item, trips, onBooked, onCancel }) {
   )
 }
 
+function BookedStay({ item, onChanged, setNotice, setError }) {
+  const [editing, setEditing] = useState(null)
+  const terms = item.terms
+
+  async function cancel() {
+    if (!window.confirm(`${terms.message}\n\nCancel ${item.accommodation.name}?`)) return
+    try {
+      const res = await api.post(`/stay-bookings/${item.booking_id}/cancel`)
+      setNotice(`Cancelled. Charged ${money(res.data.charged)}, refund ${money(res.data.refund)}.`)
+      onChanged()
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  async function saveDates() {
+    try {
+      const res = await api.put(`/stay-bookings/${item.booking_id}/dates`, {
+        check_in: editing.check_in, check_out: editing.check_out, guests: Number(editing.guests), rooms: Number(editing.rooms),
+      })
+      setNotice(`Updated. New total ${money(res.data.quote.total)}; deadlines and reminders follow the new dates.`)
+      setEditing(null)
+      onChanged()
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  const cancelled = item.booking.status === 'cancelled'
+
+  return (
+    <li className={`rounded-lg bg-white p-4 shadow ${cancelled ? 'opacity-70' : ''}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-semibold">
+            {item.accommodation.name}
+            <span className={`ml-2 rounded px-2 py-0.5 text-xs ${cancelled ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-800'}`}>{label(item.booking.status)}</span>
+          </p>
+          <p className="text-sm text-gray-600">
+            {item.accommodation.destination?.name} · {day(item.check_in)} to {day(item.check_out)} · {item.rooms} {item.rooms === 1 ? 'room' : 'rooms'} · {item.guests} guests
+            {item.booking.budget ? ` · Trip: ${item.booking.budget.title}` : ''}
+          </p>
+          <p className="mt-1 text-sm">{terms.message}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-lg font-bold">{money(item.total)}</p>
+          {item.cancellation_fee !== null && <p className="text-xs text-gray-500">Cancellation fee {money(item.cancellation_fee)}</p>}
+        </div>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-3 text-sm">
+        {terms.can_change_dates && (
+          <button className="text-blue-600" onClick={() => setEditing(editing ? null : { check_in: item.check_in, check_out: item.check_out, guests: item.guests, rooms: item.rooms })}>
+            Change dates or guests
+          </button>
+        )}
+        {terms.can_cancel && <button className="text-red-700" onClick={cancel}>Cancel booking</button>}
+      </div>
+      {editing && (
+        <div className="mt-3 grid gap-3 rounded border bg-gray-50 p-3 text-sm sm:grid-cols-4">
+          <label>Check-in<input className={inputClass} type="date" value={editing.check_in} onChange={(e) => setEditing({ ...editing, check_in: e.target.value })} /></label>
+          <label>Check-out<input className={inputClass} type="date" value={editing.check_out} onChange={(e) => setEditing({ ...editing, check_out: e.target.value })} /></label>
+          <label>Guests<input className={inputClass} type="number" min="1" max="20" value={editing.guests} onChange={(e) => setEditing({ ...editing, guests: e.target.value })} /></label>
+          <label>Rooms<input className={inputClass} type="number" min="1" max="10" value={editing.rooms} onChange={(e) => setEditing({ ...editing, rooms: e.target.value })} /></label>
+          <div className="flex gap-2 sm:col-span-4">
+            <button className="rounded bg-blue-600 px-3 py-1.5 font-semibold text-white" onClick={saveDates}>Save new dates</button>
+            <button className="rounded border px-3 py-1.5" onClick={() => setEditing(null)}>Keep current dates</button>
+          </div>
+        </div>
+      )}
+    </li>
+  )
+}
+
 // R10: shortlisted stays with a full price breakdown, side-by-side comparison of
 // 2 to 4 stays, and booking with the stay's cancellation and payment deadlines.
 export default function StayShortlist() {
@@ -103,6 +183,11 @@ export default function StayShortlist() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [booked, setBooked] = useState([])
+
+  useEffect(() => {
+    api.get('/stay-bookings').then((res) => setBooked(res.data)).catch(() => setBooked([]))
+  }, [reload])
 
   useEffect(() => {
     api.get('/trips').then((res) => setTrips(res.data)).catch(() => setTrips([]))
@@ -177,8 +262,9 @@ export default function StayShortlist() {
     }
   }
 
-  function booked(saved) {
+  function onBooked(saved) {
     setBooking(null)
+    setReload((n) => n + 1)
     setNotice(`Booked ${saved.title}. It is in My bookings, and you will be reminded before the cancellation and payment deadlines.`)
   }
 
@@ -189,7 +275,7 @@ export default function StayShortlist() {
       <TravelTabs />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Shortlist and compare stays</h1>
+          <h1 className="text-3xl font-bold">Compare and manage stays</h1>
           <p className="text-gray-600">See the full price with taxes and fees, compare up to {MAX_COMPARE} stays side by side, then book.</p>
         </div>
         <label className="text-sm">
@@ -319,7 +405,15 @@ export default function StayShortlist() {
             </div>
 
             <div className="mt-3 flex flex-wrap gap-3 text-sm">
-              {item.quote && <button className="rounded bg-blue-600 px-3 py-1 font-semibold text-white" onClick={() => setBooking(booking === item.id ? null : item.id)}>Book</button>}
+              {item.quote && (
+                <button
+                  className="rounded bg-blue-600 px-3 py-1 font-semibold text-white disabled:opacity-50"
+                  disabled={!item.quote.available}
+                  onClick={() => setBooking(booking === item.id ? null : item.id)}
+                >
+                  Book
+                </button>
+              )}
               {item.can_edit && (
                 <>
                   <button className="text-blue-600" onClick={() => setEditing(editing?.id === item.id ? null : { id: item.id, check_in: item.check_in, check_out: item.check_out, guests: item.guests, rooms: item.rooms, note: item.note ?? '' })}>
@@ -344,10 +438,26 @@ export default function StayShortlist() {
               </div>
             )}
 
-            {booking === item.id && item.quote && <BookForm item={item} trips={trips} onBooked={booked} onCancel={() => setBooking(null)} />}
+            {booking === item.id && item.quote && <BookForm item={item} trips={trips} onBooked={onBooked} onCancel={() => setBooking(null)} />}
           </li>
         ))}
       </ul>
+
+      {booked.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-2xl font-semibold">Booked stays</h2>
+          <p className="text-sm text-gray-600">Cancel for free until the deadline; after it the first night is charged, and non-refundable stays cost the full price. Dates can change while free cancellation is open.</p>
+          <ul className="mt-3 space-y-3">
+            {booked.map((item) => (
+              <BookedStay key={item.id} item={item} onChanged={() => setReload((n) => n + 1)} setNotice={setNotice} setError={setError} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p className="mt-10 text-sm text-gray-500">
+        Are you a travel agent? <Link className="text-blue-600" to="/agent/listings">List your stays →</Link>
+      </p>
     </div>
   )
 }
