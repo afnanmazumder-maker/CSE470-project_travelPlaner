@@ -139,6 +139,7 @@ export default function BudgetDashboard() {
       <p className="mt-2 flex flex-wrap gap-3 text-sm">
         <Link className="text-blue-600" to={`/budgets/${id}/spending`}>Track spending in any currency →</Link>
         <Link className="text-blue-600" to={`/budgets/${id}/report`}>Variance report →</Link>
+        <Link className="text-blue-600" to={`/timeline?trip=${id}`}>Trip timeline →</Link>
       </p>
 
       <VisaNotice budgetId={id} />

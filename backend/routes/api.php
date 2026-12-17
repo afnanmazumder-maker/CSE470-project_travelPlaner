@@ -111,3 +111,44 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('visa-requirements', \App\Http\Controllers\Api\VisaAdminController::class)->except('show');
     });
 });
+
+// R18: notifications inbox, reminder settings, on-demand reminder scan and the trip timeline.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [\App\Http\Controllers\Api\NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [\App\Http\Controllers\Api\NotificationController::class, 'markAllRead']);
+    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\Api\NotificationController::class, 'markRead']);
+    Route::delete('/notifications/{notification}', [\App\Http\Controllers\Api\NotificationController::class, 'destroy']);
+    Route::get('/notification-settings', [\App\Http\Controllers\Api\NotificationController::class, 'settings']);
+    Route::put('/notification-settings', [\App\Http\Controllers\Api\NotificationController::class, 'updateSettings']);
+    Route::post('/reminders/run', [\App\Http\Controllers\Api\NotificationController::class, 'runReminders']);
+    Route::get('/timeline', [\App\Http\Controllers\Api\TimelineController::class, 'index']);
+    Route::get('/budgets/{budget}/timeline', [\App\Http\Controllers\Api\TimelineController::class, 'budget']);
+});
+
+// R10: stay price breakdown, shortlist, side-by-side comparison, booking with policy deadlines and room
+// availability, and cancelling or changing booked stays.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/stays/{accommodation}/quote', [\App\Http\Controllers\Api\StayComparisonController::class, 'quote']);
+    Route::post('/stays/{accommodation}/book', [\App\Http\Controllers\Api\StayComparisonController::class, 'book']);
+    Route::get('/stay-compare', [\App\Http\Controllers\Api\StayComparisonController::class, 'compare']);
+    Route::get('/stay-shortlist', [\App\Http\Controllers\Api\StayShortlistController::class, 'index']);
+    Route::post('/stay-shortlist', [\App\Http\Controllers\Api\StayShortlistController::class, 'store']);
+    Route::put('/stay-shortlist/{stayShortlistItem}', [\App\Http\Controllers\Api\StayShortlistController::class, 'update']);
+    Route::delete('/stay-shortlist/{stayShortlistItem}', [\App\Http\Controllers\Api\StayShortlistController::class, 'destroy']);
+    Route::get('/stay-bookings', [\App\Http\Controllers\Api\StayBookingController::class, 'index']);
+    Route::get('/stay-bookings/{booking}/cancellation', [\App\Http\Controllers\Api\StayBookingController::class, 'cancellation']);
+    Route::post('/stay-bookings/{booking}/cancel', [\App\Http\Controllers\Api\StayBookingController::class, 'cancel']);
+    Route::put('/stay-bookings/{booking}/dates', [\App\Http\Controllers\Api\StayBookingController::class, 'changeDates']);
+
+    // R10 Travel Agent: become an agent, then manage your own stay listings and see their bookings.
+    Route::get('/agent/profile', [\App\Http\Controllers\Api\AgentController::class, 'profile']);
+    Route::post('/agent/profile', [\App\Http\Controllers\Api\AgentController::class, 'becomeAgent']);
+    Route::middleware(\App\Http\Middleware\EnsureUserIsTravelAgent::class)->prefix('agent')->group(function () {
+        Route::get('/stays', [\App\Http\Controllers\Api\AgentController::class, 'stays']);
+        Route::post('/stays', [\App\Http\Controllers\Api\AgentController::class, 'store']);
+        Route::put('/stays/{accommodation}', [\App\Http\Controllers\Api\AgentController::class, 'update']);
+        Route::delete('/stays/{accommodation}', [\App\Http\Controllers\Api\AgentController::class, 'destroy']);
+        Route::get('/bookings', [\App\Http\Controllers\Api\AgentController::class, 'bookings']);
+    });
+});

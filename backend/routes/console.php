@@ -12,3 +12,6 @@ Artisan::command('inspire', function () {
 
 // R8: ECB publishes reference rates around 16:00 CET.
 \Illuminate\Support\Facades\Schedule::command('rates:refresh')->dailyAt('15:30')->withoutOverlapping();
+
+// R18: due reminders (check-in, flights, payments, cancellation and visa deadlines) and daily digests.
+\Illuminate\Support\Facades\Schedule::command('reminders:send')->everyFifteenMinutes()->withoutOverlapping();
