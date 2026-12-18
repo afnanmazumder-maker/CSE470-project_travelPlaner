@@ -1,0 +1,132 @@
+/* Voyenta design system.
+   Remapping Tailwind's palette here re-skins every existing page (blue-* becomes the
+   ocean brand colour, gray-* becomes warm sand) without touching each page's markup. */
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  /* blue-* -> ocean teal */
+  --color-blue-50: #eef8fb;
+  --color-blue-100: #d6eef4;
+  --color-blue-200: #b0dde9;
+  --color-blue-300: #7cc5d9;
+  --color-blue-400: #43a6c2;
+  --color-blue-500: #2189a8;
+  --color-blue-600: #176f8c;
+  --color-blue-700: #145a73;
+  --color-blue-800: #144a5e;
+  --color-blue-900: #153e4f;
+  --color-blue-950: #0a2631;
+  --color-indigo-600: #12506a;
+  --color-indigo-700: #0e3a4d;
+
+  /* gray-* -> warm sand */
+  --color-gray-50: #faf8f5;
+  --color-gray-100: #f3efe9;
+  --color-gray-200: #e6e0d7;
+  --color-gray-300: #d3cbbf;
+  --color-gray-400: #aaa294;
+  --color-gray-500: #7a7468;
+  --color-gray-600: #5e584d;
+  --color-gray-700: #443f37;
+  --color-gray-800: #2f2b25;
+  --color-gray-900: #1c1a16;
+
+  --color-coral: #ff7a59;
+  --color-sun: #ffc46b;
+
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --shadow-lg: 0 18px 40px -12px rgb(20 74 94 / 0.28);
+}
+
+/* Bare `.rounded` / `.shadow` / `.border` are static in Tailwind v4; unlayered rules win. */
+.rounded { border-radius: 0.7rem; }
+.shadow {
+  --tw-shadow: 0 1px 2px rgb(28 26 22 / 0.05), 0 8px 24px -10px rgb(20 74 94 / 0.22);
+}
+.border { border-color: var(--color-gray-200); }
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-gray-900);
+    background: var(--color-gray-50);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  ::selection { background: var(--color-blue-200); }
+
+  input, select, textarea {
+    border-color: var(--color-gray-300);
+    border-radius: 0.7rem;
+    background-color: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-blue-500);
+    box-shadow: 0 0 0 4px rgb(33 137 168 / 0.18);
+  }
+  button, a { transition: transform .15s, box-shadow .2s, background-color .2s, color .2s, opacity .2s; }
+  button:not(:disabled):active { transform: scale(0.97); }
+  :focus-visible { outline: 2px solid var(--color-blue-500); outline-offset: 2px; }
+}
+
+/* Primary buttons everywhere get the same lift on hover. */
+button.bg-blue-600:not(:disabled):hover,
+a.bg-blue-600:hover { background-color: var(--color-blue-700); transform: translateY(-1px); }
+
+/* ---------- Components ---------- */
+.glass {
+  background: rgb(250 248 245 / 0.78);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+}
+
+/* Tilt card: JS only writes --rx/--ry/--mx/--my, so no React re-render per mouse move. */
+.tilt {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .3s;
+  position: relative;
+}
+.tilt[data-active='true'] { transition: transform .08s linear, box-shadow .3s; will-change: transform; box-shadow: var(--shadow-lg); }
+.tilt::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgb(255 255 255 / 0.28), transparent 60%);
+  opacity: 0; transition: opacity .3s;
+}
+.tilt[data-active='true']::after { opacity: 1; }
+
+/* Scroll reveal (one shared IntersectionObserver, see Reveal.jsx). */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
+.reveal[data-in='true'] { opacity: 1; transform: none; }
+
+/* Image fade-in + skeleton shimmer */
+.img-fade { opacity: 0; transition: opacity .5s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+.img-fade[data-loaded='true'] { opacity: 1; }
+.skeleton {
+  background: linear-gradient(100deg, var(--color-gray-100) 30%, #fff 50%, var(--color-gray-100) 70%);
+  background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Hero ambience: transform/opacity only, so it stays on the compositor. */
+.hero-bg { background: radial-gradient(120% 90% at 20% 0%, #1b6d8c 0%, #0e3a4d 55%, #071f2a 100%); }
+.blob { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .45; will-change: transform; animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate3d(-4%, -2%, 0) scale(1); } to { transform: translate3d(6%, 5%, 0) scale(1.15); } }
+
+.kenburns { animation: kenburns 24s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+
+.lightbox-in { animation: lbin .25s ease both; }
+@keyframes lbin { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}

@@ -6,7 +6,11 @@ export default function Layout() {
   const { user, loading, onboarded } = useAuth()
 
   if (loading) {
-    return <p className="p-6 text-gray-600">Loading...</p>
+    return (
+      <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+      </div>
+    )
   }
 
   if (user && !onboarded) {
@@ -14,7 +18,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <SiteHeader />
       <main>
         <Outlet />

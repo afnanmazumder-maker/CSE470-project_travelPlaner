@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import LazyImage from './LazyImage'
+import { usePlaceImage } from '../hooks/usePlaceImages'
 
-export default function RecommendationsPanel({ destinationId = null, limit = 10 }) {
+function Thumb({ query, alt }) {
+  const src = usePlaceImage(query, { width: 400 })
+  return <LazyImage src={src} alt={alt} className="h-20 w-24 shrink-0 rounded-lg sm:h-24 sm:w-32" />
+}
+
+export default function RecommendationsPanel({ destinationId = null, destinationName = '', limit = 10 }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -122,7 +129,9 @@ export default function RecommendationsPanel({ destinationId = null, limit = 10 
                 const busy = pending.includes(r.attraction_id)
 
                 return (
-                  <li key={r.attraction_id} className="rounded-lg bg-white p-4 shadow">
+                  <li key={r.attraction_id} className="flex gap-4 rounded-xl bg-white p-4 shadow">
+                    <Thumb query={`${r.name} ${r.destination?.name ?? destinationName}`} alt={r.name} />
+                    <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="font-semibold">{r.name}</h3>
@@ -164,6 +173,7 @@ export default function RecommendationsPanel({ destinationId = null, limit = 10 
                       >
                         Not interested
                       </button>
+                    </div>
                     </div>
                   </li>
                 )
