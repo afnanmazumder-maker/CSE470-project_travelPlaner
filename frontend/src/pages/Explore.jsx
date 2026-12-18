@@ -61,10 +61,10 @@ export default function Explore() {
   const selectClass = 'rounded border bg-white p-2'
 
   return (
-    <div className="mx-auto max-w-5xl p-6">
-      <h1 className="mb-4 text-3xl font-bold">Explore destinations</h1>
+    <div className="mx-auto max-w-6xl p-6">
+      <h1 className="mb-4 text-4xl font-bold text-blue-900">Explore destinations</h1>
 
-      <div className="mb-6 grid gap-3 rounded-lg bg-white p-4 shadow sm:grid-cols-3">
+      <div className="mb-8 grid gap-3 rounded-xl bg-white p-4 shadow sm:grid-cols-3">
         <input
           className="rounded border p-2 sm:col-span-3"
           name="q"
@@ -98,14 +98,18 @@ export default function Explore() {
       </div>
 
       {error && <p className="mb-4 rounded bg-red-50 p-2 text-red-700">{error}</p>}
-      {loading && !result && <p className="text-gray-600">Loading...</p>}
+      {loading && !result && (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-72 rounded-xl" />)}
+        </div>
+      )}
 
       {result && (
         <>
           {result.data.length === 0 ? (
             <p className="text-gray-600">No destinations match those filters.</p>
           ) : (
-            <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
+            <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
               {result.data.map((d) => (
                 <DestinationCard key={d.id} destination={d} />
               ))}

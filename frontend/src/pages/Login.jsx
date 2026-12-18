@@ -35,8 +35,8 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
+    <div className="hero-bg flex min-h-screen items-center justify-center p-4">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-7 shadow-lg">
         <h1 className="text-2xl font-bold">Log in to Voyenta</h1>
         {error && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <input
@@ -58,7 +58,7 @@ export default function Login() {
           required
         />
         <button
-          className="w-full rounded bg-blue-600 p-2 font-semibold text-white disabled:opacity-50"
+          className="w-full rounded-full bg-blue-600 p-2.5 font-semibold text-white disabled:opacity-50"
           disabled={submitting}
         >
           {submitting ? 'Logging in...' : 'Log in'}
