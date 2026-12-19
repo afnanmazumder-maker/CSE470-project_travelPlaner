@@ -57,6 +57,9 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  /* Arabic and Thai are not in the main fonts; list scripts' fonts so they never show as empty boxes. */
+  [lang='ar'] { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; }
+  [lang='th'] { font-family: 'Noto Sans Thai', 'Leelawadee UI', Tahoma, sans-serif; }
   ::selection { background: var(--color-blue-200); }
 
   input, select, textarea {

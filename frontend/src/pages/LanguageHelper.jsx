@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import { useAuth } from '../AuthContext'
+import { speak } from '../speech'
 
 const inputClass = 'mt-1 w-full rounded border px-3 py-2'
 
@@ -12,22 +13,7 @@ const CATEGORY_LABELS = {
   emergencies: 'Emergencies',
 }
 
-// Browser voices for the listen button (Web Speech API, no external service).
-const VOICES = {
-  es: 'es-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', id: 'id-ID',
-  ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP', th: 'th-TH', tr: 'tr-TR',
-}
-
-function speak(text, languageCode) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = VOICES[languageCode] || languageCode
-  utterance.rate = 0.85
-  window.speechSynthesis.speak(utterance)
-}
-
-function PhraseRow({ phrase, showLanguage, canFavorite, onToggle }) {
+function PhraseRow({ phrase, showLanguage, canFavorite, onToggle, onSpeak }) {
   return (
     <li className="flex items-start justify-between gap-3 py-3">
       <div>
@@ -46,7 +32,7 @@ function PhraseRow({ phrase, showLanguage, canFavorite, onToggle }) {
           className="rounded border px-2 py-1 text-sm"
           title="Listen"
           aria-label={`Listen to ${phrase.english}`}
-          onClick={() => speak(phrase.translation, phrase.language_code)}
+          onClick={() => onSpeak(phrase)}
         >
           🔊
         </button>
@@ -77,6 +63,7 @@ export default function LanguageHelper() {
   const [tips, setTips] = useState(null)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [voiceNotice, setVoiceNotice] = useState('')
 
   useEffect(() => {
     Promise.all([api.get('/phrases/languages'), api.get('/cultural-tips/countries')])
@@ -132,6 +119,18 @@ export default function LanguageHelper() {
     setLanguage(code)
     const match = countries.find((c) => c.language_code === code)
     if (match) setCountry(match.country)
+  }
+
+  async function handleSpeak(phrase) {
+    setVoiceNotice('')
+
+    try {
+      await speak(phrase.translation, phrase.language_code)
+    } catch {
+      setVoiceNotice(
+        `Could not play the ${phrase.language_name} audio right now. Check your internet connection and try again.`,
+      )
+    }
   }
 
   async function toggleFavorite(phrase) {
@@ -192,6 +191,8 @@ export default function LanguageHelper() {
             ))}
           </div>
 
+          {voiceNotice && <p className="mt-3 rounded bg-amber-50 p-2 text-sm text-amber-800">{voiceNotice}</p>}
+
           {phrases.length === 0 ? (
             <p className="py-6 text-center text-gray-600">
               {category === 'favorites' ? 'No favorites yet. Tap ☆ on a phrase to save it.' : 'No phrases match.'}
@@ -208,6 +209,7 @@ export default function LanguageHelper() {
                       showLanguage={category === 'favorites'}
                       canFavorite={Boolean(user)}
                       onToggle={toggleFavorite}
+                      onSpeak={handleSpeak}
                     />
                   ))}
                 </ul>

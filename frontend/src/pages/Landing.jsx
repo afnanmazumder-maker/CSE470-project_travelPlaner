@@ -12,7 +12,7 @@ const FEATURES = [
   { title: 'Explore destinations', blurb: 'Search cities and filter by budget, climate, themes and season.', to: '/explore', needsLogin: false },
   { title: 'Recommended for you', blurb: 'Places matched to your interests, with a reason for each.', to: '/recommendations', needsLogin: true },
   { title: 'Your interests', blurb: 'Tell us what you love so suggestions fit you.', to: '/preferences', needsLogin: true },
-  { title: 'Trip itineraries', blurb: 'Day-by-day plans built from nearby attractions.', soon: true },
+  { title: 'Trips and itineraries', blurb: 'Plan trips with several stops and get a day-by-day itinerary built from nearby attractions.', to: '/my-trips', needsLogin: true },
   { title: 'Reviews and journal', blurb: 'Record your trips and rate the places you visited.', soon: true },
 ]
 

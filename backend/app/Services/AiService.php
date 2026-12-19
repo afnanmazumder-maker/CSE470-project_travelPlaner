@@ -32,6 +32,19 @@ class AiService
         ]);
     }
 
+    /**
+     * R5: group attractions into days, order each day and split it into morning, afternoon and evening.
+     *
+     * @param  list<array{id: int, name: string, latitude: float, longitude: float}>  $attractions
+     */
+    public function itinerary(array $attractions, int $numDays): ?array
+    {
+        return $this->post('/itinerary', [
+            'attractions' => $attractions,
+            'num_days' => $numDays,
+        ]);
+    }
+
     private function post(string $path, array $payload): ?array
     {
         try {

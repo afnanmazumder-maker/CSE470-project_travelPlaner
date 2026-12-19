@@ -15,16 +15,20 @@ import JoinTrip from './pages/JoinTrip'
 import Landing from './pages/Landing'
 import LanguageHelper from './pages/LanguageHelper'
 import Login from './pages/Login'
+import MyTrips from './pages/MyTrips'
 import NotificationSettings from './pages/NotificationSettings'
 import Notifications from './pages/Notifications'
 import Onboarding from './pages/Onboarding'
 import Preferences from './pages/Preferences'
+import Profile from './pages/Profile'
 import Recommendations from './pages/Recommendations'
 import Register from './pages/Register'
 import SpendTracker from './pages/SpendTracker'
 import StaySearch from './pages/StaySearch'
 import StayShortlist from './pages/StayShortlist'
 import Timeline from './pages/Timeline'
+import TripForm from './pages/TripForm'
+import TripItinerary from './pages/TripItinerary'
 import VarianceReport from './pages/VarianceReport'
 import VisaAdmin from './pages/VisaAdmin'
 import VisaChecker from './pages/VisaChecker'
@@ -62,6 +66,46 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ItineraryBoard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-trips"
+          element={
+            <ProtectedRoute>
+              <MyTrips />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-trips/new"
+          element={
+            <ProtectedRoute>
+              <TripForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-trips/:id/edit"
+          element={
+            <ProtectedRoute>
+              <TripForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-trips/:id/itinerary"
+          element={
+            <ProtectedRoute>
+              <TripItinerary />
             </ProtectedRoute>
           }
         />

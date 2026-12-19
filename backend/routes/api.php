@@ -152,3 +152,30 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/bookings', [\App\Http\Controllers\Api\AgentController::class, 'bookings']);
     });
 });
+
+// R1: trip management (create, view, edit, duplicate, archive) and R5: the smart itinerary.
+// Under /my-trips because /trips already belongs to the R16 group trips.
+Route::middleware('auth:sanctum')->prefix('my-trips')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Api\TripController::class, 'index']);
+    Route::post('/', [\App\Http\Controllers\Api\TripController::class, 'store']);
+    Route::get('/{trip}', [\App\Http\Controllers\Api\TripController::class, 'show']);
+    Route::put('/{trip}', [\App\Http\Controllers\Api\TripController::class, 'update']);
+    Route::delete('/{trip}', [\App\Http\Controllers\Api\TripController::class, 'destroy']);
+    Route::post('/{trip}/duplicate', [\App\Http\Controllers\Api\TripController::class, 'duplicate']);
+    Route::post('/{trip}/archive', [\App\Http\Controllers\Api\TripController::class, 'archive']);
+    Route::delete('/{trip}/archive', [\App\Http\Controllers\Api\TripController::class, 'restore']);
+
+    Route::get('/{trip}/itinerary', [\App\Http\Controllers\Api\ItineraryController::class, 'show']);
+    Route::post('/{trip}/itinerary/generate', [\App\Http\Controllers\Api\ItineraryController::class, 'generate']);
+    Route::post('/{trip}/itinerary/days/{dayNumber}/regenerate', [\App\Http\Controllers\Api\ItineraryController::class, 'regenerateDay'])->whereNumber('dayNumber');
+    Route::post('/{trip}/itinerary/items', [\App\Http\Controllers\Api\ItineraryController::class, 'storeItem']);
+    Route::patch('/{trip}/itinerary/items/{item}', [\App\Http\Controllers\Api\ItineraryController::class, 'moveItem']);
+    Route::delete('/{trip}/itinerary/items/{item}', [\App\Http\Controllers\Api\ItineraryController::class, 'destroyItem']);
+});
+
+// Account: the traveler's own name, photo and password. The email is shown but cannot be changed.
+// POST (not PUT) for the profile, because PHP does not read multipart bodies on PUT.
+Route::middleware('auth:sanctum')->prefix('account')->group(function () {
+    Route::post('/', [\App\Http\Controllers\Api\AccountController::class, 'update']);
+    Route::put('/password', [\App\Http\Controllers\Api\AccountController::class, 'password']);
+});

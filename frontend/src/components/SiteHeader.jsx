@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import NotificationBell from './NotificationBell'
+import ProfileMenu from './ProfileMenu'
 import { TravelNavLink } from './TravelTabs'
 
 const linkClass = ({ isActive }) =>
   `rounded-full px-3 py-1.5 font-medium ${isActive ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-100 hover:text-blue-700'}`
 
 export default function SiteHeader() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -49,14 +50,12 @@ export default function SiteHeader() {
 
           {user ? (
             <>
-              <NavLink to="/recommendations" className={linkClass}>For you</NavLink>
-              <NavLink to="/preferences" className={linkClass}>Interests</NavLink>
+              <NavLink to="/my-trips" className={linkClass}>My trips</NavLink>
               <NavLink to="/budgets" className={linkClass}>Budgets</NavLink>
               <NavLink to="/trips" className={linkClass}>Group trips</NavLink>
               <TravelNavLink className={linkClass} />
               <NotificationBell className={linkClass} />
-              <span className="px-2 text-gray-500">{user.name}</span>
-              <button className="rounded-full border px-4 py-1.5 font-medium hover:bg-gray-100" onClick={logout}>Log out</button>
+              <ProfileMenu />
             </>
           ) : (
             <>
