@@ -77,7 +77,7 @@ class DestinationApiTest extends TestCase
         $this->getJson("/api/destinations/{$paris->id}")
             ->assertOk()
             ->assertJsonPath('name', 'Paris')
-            ->assertJsonCount(4, 'attractions');
+            ->assertJsonCount(12, 'attractions');
     }
 
     public function test_show_unknown_destination_is_404(): void

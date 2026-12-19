@@ -167,3 +167,57 @@ def test_api_itinerary_rejects_zero_days():
     body = {"attractions": [p.model_dump() for p in load_places()], "num_days": 0}
     response = client.post("/itinerary", json=body)
     assert response.status_code == 422
+
+
+def lopsided_places():
+    # Five places in one neighbourhood and one far away: k-means gives days of 5 and 1.
+    near = [ItineraryAttraction(id=i, name=f"near {i}", latitude=48.85 + i * 0.001, longitude=2.35) for i in range(1, 6)]
+    far = [ItineraryAttraction(id=6, name="far", latitude=48.95, longitude=2.60)]
+    return near + far
+
+
+def test_without_a_limit_days_follow_the_neighbourhoods():
+    sizes = sorted(len(g) for g in cluster_into_days(lopsided_places(), 2))
+    assert sizes == [1, 5]
+
+
+def test_max_per_day_balances_the_days():
+    groups = cluster_into_days(lopsided_places(), 2, max_per_day=3)
+    assert sorted(len(g) for g in groups) == [3, 3]
+
+
+def test_max_per_day_keeps_every_attraction_once():
+    places = lopsided_places()
+    groups = cluster_into_days(places, 2, max_per_day=3)
+    assert sorted(a.id for g in groups for a in g) == sorted(p.id for p in places)
+
+
+def test_a_limit_nobody_exceeds_changes_nothing():
+    places = load_places()
+    assert ids(cluster_into_days(places, 3, max_per_day=4)) == ids(cluster_into_days(places, 3))
+
+
+def test_an_impossible_limit_does_not_loop_forever():
+    groups = cluster_into_days(lopsided_places(), 2, max_per_day=2)  # 2 days x 2 stops < 6 places
+    assert sum(len(g) for g in groups) == 6
+
+
+def test_build_itinerary_uses_all_three_blocks_for_a_full_day():
+    result = build_itinerary(load_places(), 1, max_per_day=12)
+    day = result.days[0]
+    assert day.morning and day.afternoon and day.evening
+
+
+def test_api_itinerary_accepts_max_per_day():
+    client = TestClient(app)
+    body = {"attractions": [p.model_dump() for p in lopsided_places()], "num_days": 2, "max_per_day": 3}
+    response = client.post("/itinerary", json=body)
+    assert response.status_code == 200
+    sizes = sorted(len(d["morning"]) + len(d["afternoon"]) + len(d["evening"]) for d in response.json()["days"])
+    assert sizes == [3, 3]
+
+
+def test_api_itinerary_rejects_a_zero_limit():
+    client = TestClient(app)
+    body = {"attractions": [p.model_dump() for p in lopsided_places()], "num_days": 2, "max_per_day": 0}
+    assert client.post("/itinerary", json=body).status_code == 422

@@ -14,6 +14,12 @@ return [
     |
     */
 
+    // Public holidays for the countries on a trip (R1 trip page, R5 itinerary). Free, no key needed.
+    'nager' => [
+        'url' => env('NAGER_URL', 'https://date.nager.at/api/v3'),
+        'timeout' => 5,
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

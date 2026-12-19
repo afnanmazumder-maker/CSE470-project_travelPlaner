@@ -52,7 +52,7 @@ class RecommendationApiTest extends TestCase
             $body = json_decode($request->body(), true);
 
             return $body['interest_weights']['history'] == 0.9
-                && count($body['attractions']) === 24;
+                && count($body['attractions']) === 72;
         });
     }
 
@@ -86,7 +86,7 @@ class RecommendationApiTest extends TestCase
         Http::assertSent(function ($request) {
             $body = json_decode($request->body(), true);
 
-            return count($body['attractions']) === 4;
+            return count($body['attractions']) === 12;
         });
     }
     public function test_feedback_stores_the_weights_returned_by_the_ai_service(): void

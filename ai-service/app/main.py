@@ -40,4 +40,4 @@ def update_interest_weights(request: WeightUpdateRequest):
 
 @app.post("/itinerary", response_model=ItineraryResponse)
 def generate_itinerary(request: ItineraryRequest):
-    return build_itinerary(request.attractions, request.num_days)
+    return build_itinerary(request.attractions, request.num_days, request.max_per_day)
