@@ -37,12 +37,13 @@ class AiService
      *
      * @param  list<array{id: int, name: string, latitude: float, longitude: float}>  $attractions
      */
-    public function itinerary(array $attractions, int $numDays): ?array
+    public function itinerary(array $attractions, int $numDays, ?int $maxPerDay = null): ?array
     {
-        return $this->post('/itinerary', [
+        return $this->post('/itinerary', array_filter([
             'attractions' => $attractions,
             'num_days' => $numDays,
-        ]);
+            'max_per_day' => $maxPerDay,
+        ], fn ($value): bool => $value !== null));
     }
 
     private function post(string $path, array $payload): ?array

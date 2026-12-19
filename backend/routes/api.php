@@ -165,6 +165,8 @@ Route::middleware('auth:sanctum')->prefix('my-trips')->group(function () {
     Route::post('/{trip}/archive', [\App\Http\Controllers\Api\TripController::class, 'archive']);
     Route::delete('/{trip}/archive', [\App\Http\Controllers\Api\TripController::class, 'restore']);
 
+    Route::get('/{trip}/holidays', [\App\Http\Controllers\Api\TripHolidayController::class, 'show']);
+
     Route::get('/{trip}/itinerary', [\App\Http\Controllers\Api\ItineraryController::class, 'show']);
     Route::post('/{trip}/itinerary/generate', [\App\Http\Controllers\Api\ItineraryController::class, 'generate']);
     Route::post('/{trip}/itinerary/days/{dayNumber}/regenerate', [\App\Http\Controllers\Api\ItineraryController::class, 'regenerateDay'])->whereNumber('dayNumber');

@@ -13,8 +13,41 @@ from app.schemas import ItineraryAttraction, ItineraryDay, ItineraryResponse
 
 EARTH_RADIUS_KM = 6371.0
 
+def rebalance(
+    groups: list[list[ItineraryAttraction]],
+    points: dict[int, np.ndarray],
+    max_per_day: int,
+) -> None:
+    """Moves stops out of days that are over the limit, in place.
+
+    K-means groups by location only, so one day can end up with many more stops than the rest.
+    The stop farthest from the centre of an over-full day moves to the nearest day that still
+    has room, so days stay geographic but no day exceeds the limit (the traveler's pace).
+    """
+
+    def centre(group: list[ItineraryAttraction]) -> np.ndarray:
+        return np.mean([points[a.id] for a in group], axis=0)
+
+    while True:
+        too_full = [g for g in groups if len(g) > max_per_day]
+        if not too_full:
+            return
+
+        source = max(too_full, key=len)
+        source_centre = centre(source)
+        mover = max(source, key=lambda a: float(np.linalg.norm(points[a.id] - source_centre)))
+
+        with_room = [g for g in groups if g is not source and len(g) < max_per_day]
+        if not with_room:
+            return  # the limit is too small for this many days; keep what we have
+
+        target = min(with_room, key=lambda g: float(np.linalg.norm(points[mover.id] - centre(g))))
+        source.remove(mover)
+        target.append(mover)
+
+
 def cluster_into_days(
-    attractions: list[ItineraryAttraction], num_days: int
+    attractions: list[ItineraryAttraction], num_days: int, max_per_day: int | None = None
 ) -> list[list[ItineraryAttraction]]:
     if not attractions:
         return []
@@ -30,6 +63,9 @@ def cluster_into_days(
     groups: list[list[ItineraryAttraction]] = [[] for _ in range(k)]
     for attraction, label in zip(attractions, model.labels_):
         groups[label].append(attraction)
+
+    if max_per_day is not None:
+        rebalance(groups, {a.id: p for a, p in zip(attractions, points)}, max_per_day)
 
     groups.sort(key=lambda group: min(a.id for a in group))
     return groups
@@ -88,10 +124,10 @@ def split_into_blocks(
 
 
 def build_itinerary(
-    attractions: list[ItineraryAttraction], num_days: int
+    attractions: list[ItineraryAttraction], num_days: int, max_per_day: int | None = None
 ) -> ItineraryResponse:
     days = []
-    for number, group in enumerate(cluster_into_days(attractions, num_days), start=1):
+    for number, group in enumerate(cluster_into_days(attractions, num_days, max_per_day), start=1):
         ordered = order_stops(group)
         morning, afternoon, evening = split_into_blocks(ordered)
         days.append(

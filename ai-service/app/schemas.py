@@ -52,6 +52,8 @@ class ItineraryAttraction(BaseModel):
 class ItineraryRequest(BaseModel):
     attractions: list[ItineraryAttraction]
     num_days: int = Field(ge=1, le=30)
+    # No day gets more stops than this (the traveler's pace). Optional.
+    max_per_day: int | None = Field(default=None, ge=1, le=20)
 
 
 class ItineraryDay(BaseModel):

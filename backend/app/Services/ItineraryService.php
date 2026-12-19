@@ -14,10 +14,13 @@ use Illuminate\Validation\ValidationException;
 /**
  * R5: builds a day-by-day itinerary for a trip.
  *
- * Days are shared out between the trip's stops, the best attractions of each stop are chosen
- * (popularity plus the traveler's interests, as many as the pace allows), and the AI service
- * groups them into days and orders them. If the AI service is down, attractions are simply
- * spread over the days so the traveler still gets a plan to edit.
+ * Days are shared out between the trip's stops and the best attractions of each stop are chosen
+ * (popularity plus the traveler's interests). The pace then decides how full a day is: relaxed
+ * plans 3 stops a day, moderate 5, packed 7. A stop only uses as many days as it needs at that
+ * pace (the rest of its days stay free), so a slower pace spreads the same places over more days
+ * and a packed pace fits them into fewer. The AI service groups each day's stops by location,
+ * keeps every day within its share, and orders them. If the AI service is down, attractions are
+ * simply spread over the days so the traveler still gets a plan to edit.
  */
 class ItineraryService
 {
@@ -65,11 +68,16 @@ class ItineraryService
             }
 
             $chosen = $this->pickAttractions($stop->destination->attractions, $weights, $days * $perDay);
-            [$stopDays, $used] = $this->layoutDays($chosen, $days);
-            $aiUsed = $aiUsed && $used;
 
-            foreach ($stopDays as $dayIndex => $blocks) {
-                $layout[$offset + $dayIndex + 1] = $blocks;
+            if ($chosen->isNotEmpty()) {
+                // As many days as the pace needs for these places, never more than this stop's share.
+                $usedDays = min($days, max(1, (int) ceil($chosen->count() / $perDay)));
+                [$stopDays, $used] = $this->layoutDays($chosen, $usedDays);
+                $aiUsed = $aiUsed && $used;
+
+                foreach ($stopDays as $dayIndex => $blocks) {
+                    $layout[$offset + $dayIndex + 1] = $blocks;
+                }
             }
 
             $offset += $days;
@@ -247,6 +255,7 @@ class ItineraryService
                 'longitude' => $a->longitude,
             ])->values()->all(),
             $days,
+            (int) ceil($attractions->count() / $days), // an even share of stops per day
         );
 
         if ($result !== null) {

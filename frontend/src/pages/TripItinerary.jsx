@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import HolidayPanel from '../components/HolidayPanel'
 import { ITINERARY_BLOCKS, PACES, TRIP_STATUS } from '../constants'
 import { dateRange, formatDate } from '../format'
+import useTripHolidays from '../hooks/useTripHolidays'
 
 const inputClass = 'rounded border px-3 py-2'
 const smallButton = 'rounded border px-2 py-1 text-sm hover:bg-gray-100 disabled:opacity-60'
@@ -50,6 +52,11 @@ export default function TripItinerary() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [add, setAdd] = useState({ attraction_id: '', day_number: '1', block: 'morning' })
+  const [flashDay, setFlashDay] = useState(null)
+  const flashTimer = useRef(null)
+  const { holidays, unavailable, loading: holidaysLoading, retry: retryHolidays } = useTripHolidays(id, Boolean(trip?.start_date))
+
+  useEffect(() => () => clearTimeout(flashTimer.current), [])
 
   useEffect(() => {
     Promise.all([api.get(`/my-trips/${id}`), api.get(`/my-trips/${id}/itinerary`)])
@@ -80,6 +87,14 @@ export default function TripItinerary() {
   }
 
   const base = `/my-trips/${id}/itinerary`
+
+  // Scroll to a day and highlight it for a moment.
+  function jumpToDay(dayNumber) {
+    document.getElementById(`day-${dayNumber}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setFlashDay(dayNumber)
+    clearTimeout(flashTimer.current)
+    flashTimer.current = setTimeout(() => setFlashDay(null), 2000)
+  }
 
   function generate() {
     if (plan.days.length > 0 && !window.confirm('This replaces the current itinerary, including any edits you made. Continue?')) return
@@ -157,19 +172,45 @@ export default function TripItinerary() {
         )}
       </section>
 
+      {trip.start_date && (
+        <HolidayPanel
+          holidays={holidays}
+          unavailable={unavailable}
+          loading={holidaysLoading}
+          canJump={hasPlan}
+          onJump={jumpToDay}
+          onRetry={retryHolidays}
+        />
+      )}
+
       {hasPlan && (
         <>
           <ul className="mt-6 space-y-4">
             {plan.days.map((day) => {
               const empty = !day.morning.length && !day.afternoon.length && !day.evening.length
 
+              const dayHolidays = holidays.filter((h) => h.day_number === day.day_number)
+
               return (
-                <li key={day.id} className="rounded-xl bg-white p-4 shadow">
+                <li
+                  key={day.id}
+                  id={`day-${day.day_number}`}
+                  className={`scroll-mt-24 rounded-xl bg-white p-4 shadow transition-shadow ${flashDay === day.day_number ? 'ring-2 ring-blue-500' : ''}`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-xl font-semibold">
                       Day {day.day_number}
                       {day.date && <span className="ml-2 text-base font-normal text-gray-500">{formatDate(day.date)}</span>}
                     </h2>
+                    {dayHolidays.length > 0 && (
+                      <div className="flex w-full flex-wrap gap-2">
+                        {dayHolidays.map((h) => (
+                          <span key={`${h.country_code}-${h.name}`} className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                            🎉 {h.name} · {h.country}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     <div className="flex items-center gap-3 text-sm text-gray-600">
                       {day.distance_km > 0 && <span>About {day.distance_km} km between stops</span>}
                       <button

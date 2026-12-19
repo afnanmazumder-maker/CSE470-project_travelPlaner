@@ -102,16 +102,60 @@ class ItineraryApiTest extends TestCase
     public function test_packed_pace_puts_more_stops_in_a_day_than_relaxed(): void
     {
         $this->fakeAiService();
-        // Each seeded destination has 4 attractions, so a single day shows the pace limit (3 relaxed, 7 packed).
+        // Each seeded destination has 12 attractions, so one day shows the pace limit: 3 relaxed, 5 moderate, 7 packed.
         $this->trip = $this->makeTrip('One day in Paris', 1, [$this->paris]);
 
         $count = fn (array $days) => collect($days)->sum(fn ($d) => count($d['morning']) + count($d['afternoon']) + count($d['evening']));
 
-        $relaxed = $count($this->generate(['pace' => 'relaxed'])->json('days'));
-        $packed = $count($this->generate(['pace' => 'packed'])->json('days'));
+        $this->assertSame(3, $count($this->generate(['pace' => 'relaxed'])->json('days')));
+        $this->assertSame(5, $count($this->generate(['pace' => 'moderate'])->json('days')));
+        $this->assertSame(7, $count($this->generate(['pace' => 'packed'])->json('days')));
+    }
 
-        $this->assertSame(3, $relaxed);
-        $this->assertSame(4, $packed);
+    public function test_a_slower_pace_spreads_the_same_places_over_more_days(): void
+    {
+        $this->fakeAiService();
+        $this->trip = $this->makeTrip('Two weeks in Paris', 13, [$this->paris]);
+
+        $busyDays = fn (string $pace) => collect($this->generate(['pace' => $pace])->assertOk()->assertJsonCount(13, 'days')->json('days'))
+            ->filter(fn ($d) => count($d['morning']) + count($d['afternoon']) + count($d['evening']) > 0)
+            ->pluck('day_number')
+            ->all();
+
+        // Paris has 12 attractions: 3 a day needs 4 days, 5 a day needs 3, 7 a day needs 2.
+        // The days a pace does not need stay free, at the end of the stop's days.
+        $this->assertSame([1, 2, 3, 4], $busyDays('relaxed'));
+        $this->assertSame([1, 2, 3], $busyDays('moderate'));
+        $this->assertSame([1, 2], $busyDays('packed'));
+    }
+
+    public function test_the_ai_service_is_asked_for_the_days_the_pace_needs_with_an_even_cap(): void
+    {
+        $this->fakeAiService();
+        $this->trip = $this->makeTrip('Two weeks in Paris', 13, [$this->paris]);
+
+        $this->generate(['pace' => 'moderate'])->assertOk();
+
+        Http::assertSent(fn (Request $request) => $request['num_days'] === 3
+            && $request['max_per_day'] === 4
+            && count($request['attractions']) === 12);
+    }
+
+    public function test_without_the_ai_service_days_still_follow_the_pace_and_use_every_time_of_day(): void
+    {
+        Http::fake(['*/itinerary' => Http::response([], 500)]);
+        $this->trip = $this->makeTrip('Two weeks in Paris', 13, [$this->paris]);
+
+        $days = $this->generate(['pace' => 'relaxed'])->assertOk()->json('days');
+
+        foreach ($days as $day) {
+            $this->assertLessThanOrEqual(3, count($day['morning']) + count($day['afternoon']) + count($day['evening']));
+        }
+
+        // Three stops in a day go one to the morning, one to the afternoon and one to the evening.
+        $this->assertCount(1, $days[0]['morning']);
+        $this->assertCount(1, $days[0]['afternoon']);
+        $this->assertCount(1, $days[0]['evening']);
     }
 
     public function test_generate_replaces_the_previous_itinerary(): void
