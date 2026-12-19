@@ -98,13 +98,18 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // The profile page returns the saved user; keep the header in step with it.
+  function updateUser(next) {
+    setUser(next)
+  }
+
   function completeOnboarding() {
     setOnboarded(true)
   }
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, onboarded, completeOnboarding, register, login, logout }}
+      value={{ user, loading, onboarded, completeOnboarding, register, login, logout, updateUser }}
     >
       {children}
     </AuthContext.Provider>

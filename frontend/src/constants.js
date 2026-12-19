@@ -36,3 +36,12 @@ export const BUDGET_CATEGORIES = {
   shopping: 'Shopping',
   emergency: 'Emergency buffer',
 }
+
+export const TRIP_STATUS = {
+  planning: { label: 'Planning', className: 'bg-gray-100 text-gray-700' },
+  upcoming: { label: 'Upcoming', className: 'bg-blue-50 text-blue-700' },
+  ongoing: { label: 'Ongoing', className: 'bg-green-100 text-green-800' },
+  completed: { label: 'Completed', className: 'bg-amber-100 text-amber-800' },
+}
+
+export const ITINERARY_BLOCKS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' }
