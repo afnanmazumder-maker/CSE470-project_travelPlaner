@@ -22,6 +22,36 @@ How a request flows:
 
 React never talks to the database, or to the AI service, directly.
 
+## Features
+
+Numbers match the requirement IDs in the SRS.
+
+| ID  | Feature                                      | Where to find it in the app                          |
+| --- | -------------------------------------------- | ---------------------------------------------------- |
+| R1  | Trip management (create, edit, duplicate, archive) | My trips                                       |
+| R2  | Preferences and onboarding quiz              | Onboarding, Preferences                              |
+| R3  | Personalised recommendations                 | Recommendations                                      |
+| R4  | Destination search and explorer              | Explore, destination pages                           |
+| R5  | Smart itinerary generator (uses the AI service) | Trip, then itinerary page                         |
+| R6  | Visa and entry requirement checker           | Visa (admins manage the rules)                       |
+| R7  | Budget planner and cost estimator            | Budgets                                              |
+| R8  | Multi-currency expense tracker and variance report | Budget, then Spend tracker                     |
+| R9  | Flight search, price alerts, multi-city      | Flights (admins manage flight data)                  |
+| R10 | Stay finder, compare, booking, travel agent listings | Stays, Bookings, Agent listings              |
+| R11 | Interactive trip map with routes and travel times | Trip itinerary page, then **Map**               |
+| R12 | Weather forecast and best-time advisor       | Trip itinerary page, **Weather** panel               |
+| R15 | Language helper and cultural tips            | Phrasebook                                           |
+| R16 | Group trips (invites, votes, comments, history) | Group trips                                       |
+| R18 | Notifications, reminders and trip timeline   | Bell icon, Timeline                                  |
+
+Not built yet: R13, R14, R17, R19, R20.
+
+### Notes on R11 and R12
+
+- The map shows your stops (numbered and coloured by day), places you have not added yet, food spots and hotels. Walking, cycling and driving times come from [OpenRouteService](https://openrouteservice.org/). Without a key the app falls back to estimates from the distance between stops, and the map says so.
+- Weather comes from [Open-Meteo](https://open-meteo.com/), which needs no key. Forecasts reach 15 days ahead. Later days show "typical" weather, taken from last year's data for the same dates.
+- Neither feature needs a database migration.
+
 ## Ports used in development
 
 | Part               | URL                   |
@@ -78,6 +108,12 @@ php artisan serve
 
 Check it works: http://127.0.0.1:8000/api/health should show `{"status":"ok"}`.
 
+Optional: for real route times on the trip map (R11), get a free key from openrouteservice.org and add it to `backend/.env`:
+
+```
+ORS_API_KEY=your_key_here
+```
+
 `.env` is private to your machine and is never committed. If a teammate adds a new setting, it goes into `.env.example`.
 
 ### 3. Frontend (React)
@@ -101,6 +137,16 @@ uvicorn app.main:app --reload --port 8001
 ```
 
 Interactive API docs: http://127.0.0.1:8001/docs. See [`ai-service/README.md`](ai-service/README.md) for the endpoints.
+
+## Running the tests
+
+```
+cd backend
+php artisan test                      # everything
+php artisan test --filter=TripMap     # one feature (R11)
+```
+
+The feature tests use a separate PostgreSQL database named `voyenta_test`. Create it the same way as `voyenta`. The AI service tests run from `ai-service` with `pytest`.
 
 ## Day-to-day workflow
 
@@ -135,5 +181,6 @@ Each person keeps to their own features' files where possible. Shared files (rou
 
 ## Status
 
-- AI service: recommendations, interest-weight updates and itinerary generation are implemented and tested.
-- Backend and frontend: project skeletons are in place. Authentication is being built next.
+- Implemented: R1 to R12, R15, R16 and R18 (see Features above), plus the AI service for recommendations and itinerary generation.
+- Still to do: R13, R14, R17, R19 and R20.
+- Start the AI service as well as the backend and frontend when working on itineraries. Without it, itineraries are still created but the route is not optimised.
