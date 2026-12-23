@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import HolidayPanel from '../components/HolidayPanel'
+import WeatherPanel from '../components/WeatherPanel'
 import { ITINERARY_BLOCKS, PACES, TRIP_STATUS } from '../constants'
 import { dateRange, formatDate } from '../format'
 import useTripHolidays from '../hooks/useTripHolidays'
+import useTripWeather from '../hooks/useTripWeather'
 
 const inputClass = 'rounded border px-3 py-2'
 const smallButton = 'rounded border px-2 py-1 text-sm hover:bg-gray-100 disabled:opacity-60'
@@ -55,6 +57,7 @@ export default function TripItinerary() {
   const [flashDay, setFlashDay] = useState(null)
   const flashTimer = useRef(null)
   const { holidays, unavailable, loading: holidaysLoading, retry: retryHolidays } = useTripHolidays(id, Boolean(trip?.start_date))
+  const weather = useTripWeather(id, Boolean(trip?.start_date))
 
   useEffect(() => () => clearTimeout(flashTimer.current), [])
 
@@ -136,6 +139,7 @@ export default function TripItinerary() {
         </div>
         <div className="flex items-center gap-2">
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
+          <Link className="rounded border px-3 py-1.5 text-sm hover:bg-gray-100" to={`/my-trips/${trip.id}/map`}>Map</Link>
           <Link className="rounded border px-3 py-1.5 text-sm hover:bg-gray-100" to={`/my-trips/${trip.id}/edit`}>Edit trip</Link>
         </div>
       </div>
@@ -180,6 +184,16 @@ export default function TripItinerary() {
           canJump={hasPlan}
           onJump={jumpToDay}
           onRetry={retryHolidays}
+        />
+      )}
+
+      {trip.start_date && (
+        <WeatherPanel
+          days={weather.days}
+          destinations={weather.destinations}
+          unavailable={weather.unavailable}
+          loading={weather.loading}
+          onRetry={weather.retry}
         />
       )}
 

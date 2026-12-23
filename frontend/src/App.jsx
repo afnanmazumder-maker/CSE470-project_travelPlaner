@@ -29,6 +29,7 @@ import StayShortlist from './pages/StayShortlist'
 import Timeline from './pages/Timeline'
 import TripForm from './pages/TripForm'
 import TripItinerary from './pages/TripItinerary'
+import TripMapPage from './pages/TripMapPage'
 import VarianceReport from './pages/VarianceReport'
 import VisaAdmin from './pages/VisaAdmin'
 import VisaChecker from './pages/VisaChecker'
@@ -106,6 +107,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <TripItinerary />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-trips/:id/map"
+          element={
+            <ProtectedRoute>
+              <TripMapPage />
             </ProtectedRoute>
           }
         />
