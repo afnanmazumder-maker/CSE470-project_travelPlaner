@@ -20,6 +20,20 @@ return [
         'timeout' => 5,
     ],
 
+    // R11: travel times for the trip map. Works without a key (times are then estimated).
+    'openrouteservice' => [
+        'url' => env('ORS_URL', 'https://api.openrouteservice.org'),
+        'key' => env('ORS_API_KEY'),
+        'timeout' => 8,
+    ],
+
+    // R12: weather forecasts and last year's weather. Free, no key needed.
+    'open_meteo' => [
+        'forecast_url' => env('OPEN_METEO_FORECAST_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'archive_url' => env('OPEN_METEO_ARCHIVE_URL', 'https://archive-api.open-meteo.com/v1/archive'),
+        'timeout' => 8,
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
